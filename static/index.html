@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChalkLedger</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%232e2c2a'/><text x='50' y='68' font-size='52' text-anchor='middle'>🖍️</text></svg>">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="brand">ChalkLedger</span>
+    <button class="month-pill" id="monthPill">
+      <span class="chev" id="prevMonth">‹</span>
+      <span id="monthLabel">July 2026</span>
+      <span class="chev" id="nextMonth">›</span>
+    </button>
+    <span class="brand-right" id="currencyBadge">LKR</span>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ══════════ SPENDING (chalkboard) ══════════ -->
+  <section class="view" id="view-spending">
+    <div class="board">
+      <div class="board-progress"><div class="board-progress-fill" id="monthProgress"></div></div>
+
+      <div class="board-rows">
+        <div class="board-row" data-jump="transactions"><span class="chalk label">Income</span><span class="chalk green" id="sumIncome">0.00</span></div>
+        <div class="board-row" data-jump="transactions"><span class="chalk label">Expense</span><span class="chalk red" id="sumExpense">0.00</span></div>
+        <div class="board-dash"></div>
+        <div class="board-row big"><span class="chalk label">Balance</span><span class="chalk blue" id="sumBalance">0.00</span></div>
+      </div>
+
+      <div class="board-section-title chalk" id="acctBoardTitle">— Accounts &amp; Cards —</div>
+      <div class="acct-chips" id="acctChips"></div>
+
+      <div class="board-section-title chalk" id="catBoardTitle" hidden>— This month by category —</div>
+      <div class="cat-bars" id="catBars"></div>
+
+      <div class="board-actions">
+        <button class="chalk-btn" data-add="expense">+ Expense</button>
+        <button class="chalk-btn" data-add="income">+ Income</button>
+        <button class="chalk-btn small" data-add="transfer">⇄ Transfer / Card payment</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ TRANSACTIONS ══════════ -->
+  <section class="view" id="view-transactions" hidden>
+    <div class="paper">
+      <div class="paper-head">
+        <span class="paper-title">Transactions</span>
+        <button class="link-btn" data-add="expense">＋ Add</button>
+      </div>
+      <div id="txList" class="tx-list"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ ACCOUNTS ══════════ -->
+  <section class="view" id="view-accounts" hidden>
+    <div class="paper">
+      <div class="paper-head">
+        <div class="paper-title-row">
+          <button type="button" class="back-btn" id="accountsBack" aria-label="Back to Spending">‹</button>
+          <span class="paper-title">Accounts &amp; Cards</span>
+        </div>
+        <button class="link-btn" id="addAccountBtn">＋ Add</button>
+      </div>
+      <div id="acctList"></div>
+      <p class="hint">Deleting an account that has transactions archives it instead, so your history stays correct.</p>
+    </div>
+  </section>
+
+  <!-- ══════════ CATEGORIES ══════════ -->
+  <section class="view" id="view-categories" hidden>
+    <div class="paper">
+      <div class="paper-head">
+        <span class="paper-title">Categories</span>
+        <button class="link-btn" id="addCategoryBtn">＋ Add</button>
+      </div>
+      <div class="segmented" id="catSeg">
+        <button class="seg-btn active" data-cattype="expense">Expense</button>
+        <button class="seg-btn" data-cattype="income">Income</button>
+      </div>
+      <div id="catList"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ SETTINGS ══════════ -->
+  <section class="view" id="view-settings" hidden>
+    <div class="paper">
+      <div class="paper-head"><span class="paper-title">Settings</span></div>
+      <div class="form-row">
+        <label for="currencyInput">Currency symbol</label>
+        <input id="currencyInput" maxlength="6" value="LKR">
+      </div>
+      <button class="solid-btn" id="saveSettings">Save changes</button>
+      <p class="hint" id="dataPathHint">Your data lives in a local SQLite file on this Mac. Nothing leaves your computer.</p>
+    </div>
+  </section>
+</main>
+
+<!-- ══════════ Bottom tab bar ══════════ -->
+<nav class="tabbar">
+  <button class="tab active" data-view="spending"><span class="tab-ic">🏷️</span>Spending</button>
+  <button class="tab" data-view="transactions"><span class="tab-ic">🗒️</span>Transactions</button>
+  <button class="tab" data-view="accounts"><span class="tab-ic">💳</span>Accounts</button>
+  <button class="tab" data-view="categories"><span class="tab-ic">🗄️</span>Categories</button>
+  <button class="tab" data-view="settings"><span class="tab-ic">⚙️</span>Settings</button>
+</nav>
+
+<!-- ══════════ Modal ══════════ -->
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head"><span id="modalTitle">Add expense</span><button class="link-btn" id="modalClose">Cancel</button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <button class="solid-btn" id="modalSave">Save</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
