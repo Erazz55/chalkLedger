@@ -6,8 +6,49 @@
 <title>ChalkLedger</title>
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%232e2c2a'/><text x='50' y='68' font-size='52' text-anchor='middle'>🖍️</text></svg>">
+<style>
+  /* Auth shell only — chalkboard UI styles stay in style.css */
+  #authScreen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 24px; background: #e2d7c3;
+  }
+  #authScreen[hidden], #appShell[hidden] { display: none !important; }
+  .auth-card {
+    width: min(420px, 100%); background: #f7f4ec; border: 1.5px solid #d4c6ac;
+    border-radius: 16px; padding: 28px 24px; text-align: center;
+  }
+  .auth-card h1 {
+    font-family: "Chalkboard SE", "Chalkboard", "Comic Sans MS", cursive;
+    color: #5f4531; margin: 0 0 8px; font-size: 28px;
+  }
+  .auth-card p { color: #7d7263; margin: 0 0 20px; font-size: 15px; line-height: 1.45; }
+  .auth-card .solid-btn { margin-top: 8px; }
+  #authHint { color: #b3453c; font-size: 13px; margin-top: 14px; }
+  .topbar-user {
+    display: flex; align-items: center; gap: 8px; font-size: 12px; color: #7a5940;
+  }
+  .topbar-user button {
+    background: none; border: 1px solid #7a5940; border-radius: 8px;
+    color: #7a5940; font: 600 12px inherit; padding: 4px 8px; cursor: pointer;
+  }
+  .import-zone { margin-top: 28px; padding-top: 16px; border-top: 1px dashed #d4c6ac; }
+  .import-zone .hint { margin-top: 8px; }
+</style>
 </head>
 <body>
+
+<!-- ══════════ Sign-in ══════════ -->
+<div id="authScreen">
+  <div class="auth-card">
+    <h1>ChalkLedger</h1>
+    <p>Sign in with Google to sync your ledger across devices. Data stays under your Firebase account.</p>
+    <button type="button" class="solid-btn" id="googleSignIn">Continue with Google</button>
+    <p class="hint" id="authHint" hidden></p>
+  </div>
+</div>
+
+<!-- ══════════ App ══════════ -->
+<div id="appShell" hidden>
 
 <header class="topbar">
   <div class="topbar-inner">
@@ -17,7 +58,11 @@
       <span id="monthLabel">July 2026</span>
       <span class="chev" id="nextMonth">›</span>
     </button>
-    <span class="brand-right" id="currencyBadge">LKR</span>
+    <div class="topbar-user">
+      <span class="brand-right" id="currencyBadge">LKR</span>
+      <span id="authUser"></span>
+      <button type="button" id="signOutBtn" hidden>Sign out</button>
+    </div>
   </div>
 </header>
 
@@ -99,7 +144,14 @@
         <input id="currencyInput" maxlength="6" value="LKR">
       </div>
       <button class="solid-btn" id="saveSettings">Save changes</button>
-      <p class="hint" id="dataPathHint">Your data lives in a local SQLite file on this Mac. Nothing leaves your computer.</p>
+      <p class="hint" id="dataPathHint">Your data lives in Cloud Firestore under your Google account, with offline cache on this device.</p>
+
+      <div class="import-zone">
+        <button type="button" class="link-btn" id="exportJsonBtn">Export JSON backup</button>
+        <button type="button" class="link-btn" id="importJsonBtn">Import JSON…</button>
+        <input type="file" id="importJsonFile" accept="application/json,.json" hidden>
+        <p class="hint">Use Import after running <code>migrate_sqlite_to_firestore.py</code> (see SETUP.md).</p>
+      </div>
     </div>
   </section>
 </main>
@@ -113,6 +165,8 @@
   <button class="tab" data-view="settings"><span class="tab-ic">⚙️</span>Settings</button>
 </nav>
 
+</div><!-- /appShell -->
+
 <!-- ══════════ Modal ══════════ -->
 <div class="modal-backdrop" id="modalBackdrop" hidden>
   <div class="modal" role="dialog" aria-modal="true">
@@ -122,6 +176,6 @@
   </div>
 </div>
 
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

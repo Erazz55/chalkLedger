@@ -1,74 +1,74 @@
 # ChalkLedger 🖍️
 
-A minimal personal income & expense tracker that runs entirely on your Mac —
-no accounts, no cloud, no installs. Styled after the classic chalkboard
-spending-tracker look: a dark chalk dashboard for the numbers, warm paper
-lists for everything else.
+A personal income & expense tracker with a chalkboard dashboard and warm paper
+lists. Data lives in **Cloud Firestore** under your Google account; the UI is
+plain static files (vanilla JS, no build step).
 
-**What it adds over the mobile app:** bank accounts, credit cards, and cash —
-with a live view of the **available balance on every account** and the
-**available credit on every card** (limit − outstanding), right on the
-dashboard.
+**Highlights:** bank / card / cash accounts with **available balance** and
+**available credit** (limit − outstanding), live multi-tab sync, and offline
+cache via the Firebase SDK.
 
-## Requirements
+## Architecture
 
-- macOS (tested on Apple Silicon MacBook Air) — uses the Python 3 that ships
-  with macOS. Nothing to install.
+| Piece | Role |
+|---|---|
+| `static/` | Frontend (HTML / CSS / JS modules) |
+| Firebase Auth | Google Sign-In |
+| Cloud Firestore | Accounts, categories, transactions, settings |
+| `firestore.rules` | Per-user isolation (`users/{uid}/…`) |
 
-## Quick start (try it once)
+Balances are **always derived** from opening balances + the transaction ledger.
+Nothing stores a running total.
 
-```bash
-cd chalkledger
-python3 server.py
-```
+## Quick start
 
-Open **http://localhost:8323** in your browser. Press `Ctrl-C` to stop.
-
-> First run of `python3` on a fresh Mac may prompt to install the Command
-> Line Developer Tools — click Install once and you're done forever.
-
-## Install as a background service (starts on power-on)
+1. Complete **[SETUP.md](SETUP.md)** (Firebase project, Google auth, Firestore, paste config).
+2. Serve the static app:
 
 ```bash
-cd chalkledger
-chmod +x install.sh uninstall.sh
-./install.sh
+cd static
+python3 -m http.server 8323
 ```
 
-That registers a `launchd` agent, so the tracker:
-- starts automatically every time the Mac boots / you log in,
-- restarts itself if it ever crashes,
-- runs silently in the background — just keep `http://localhost:8323`
-  bookmarked (or add it to your Dock via Safari → File → Add to Dock).
+3. Open **http://localhost:8323** and sign in with Google.
 
-To stop and remove from startup: `./uninstall.sh` (your data is kept).
+Or: `./serve.sh` from the repo root.
+
+## Optional: Firebase Hosting
+
+```bash
+firebase deploy --only hosting,firestore:rules
+```
+
+## Migrating from the old SQLite Mac app
+
+```bash
+python3 migrate_sqlite_to_firestore.py --out chalkledger-export.json
+```
+
+Then **Settings → Import JSON…** in the signed-in app. Details in SETUP.md.
 
 ## Using it
 
 | Tab | What it does |
 |---|---|
-| **Spending** | Chalkboard dashboard: month income / expense / balance, month-progress bar, every account & card with its available amount, and category breakdown bars. `+ Expense`, `+ Income`, `⇄ Transfer`. |
-| **Transactions** | All entries for the month, grouped by day. Edit ✏️ / delete 🗑️ any entry — balances recalculate automatically. |
-| **Accounts** | Add your real bank accounts, credit cards (with credit limit + current outstanding), and cash. |
-| **Categories** | Expense / Income categories with emoji icons, same segmented layout as the reference app. |
-| **Settings** | Currency symbol (default LKR). |
+| **Spending** | Month income / expense / balance, account tiles, category bars. |
+| **Transactions** | Month list; edit / delete. |
+| **Accounts** | Banks, cards (limit + outstanding), cash. Delete archives if used. |
+| **Categories** | Expense / income with emoji icons. |
+| **Settings** | Currency, export / import JSON. |
 
-### How credit cards work
+### Credit cards
 
-- Add the card with its **credit limit** and **what you currently owe**.
-- Spending *from the card* increases the outstanding and reduces available credit.
-- Paying the card = a **Transfer** from a bank account **to** the card —
-  it lowers the bank balance and the card outstanding in one entry.
+- Card **outstanding** grows with card expenses; **available** = limit − outstanding.
+- Paying a card = **Transfer** from a bank account **to** the card.
 
-### Where your data lives
+## Local scripts
 
-`~/Library/Application Support/ChalkLedger/ledger.db` — a single SQLite file.
-Back it up by copying that file (it's also covered by Time Machine).
-The server binds to `127.0.0.1` only, so nothing is reachable from outside
-your Mac.
+| Script | Purpose |
+|---|---|
+| `serve.sh` | `python3 -m http.server` on port 8323 from `static/` |
+| `migrate_sqlite_to_firestore.py` | Export legacy `ledger.db` → JSON |
 
-## Changing the port
-
-```bash
-CHALKLEDGER_PORT=9000 ./install.sh
-```
+The old Python API (`server.py`) and launchd installers were removed; this is a
+static Firebase client now.

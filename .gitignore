@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 *.db
 data/
+serviceAccount*.json
+*-firebase-adminsdk-*.json
+chalkledger-export.json
+
